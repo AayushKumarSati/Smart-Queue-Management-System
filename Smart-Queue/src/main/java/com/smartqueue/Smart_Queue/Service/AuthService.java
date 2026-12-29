@@ -26,10 +26,11 @@ public class AuthService {
     }
 
     //main logic of the user registration function
+    //SignUp Business Logic
 
     public String userRegister(SignUpRequest signUpRequest) {
 
-        //check email already register or noto
+        //check email already register or not
         if (userRepo.existsByEmail(signUpRequest.getEmail())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exits..");
         }
@@ -50,7 +51,7 @@ public class AuthService {
 
         //set default rele with costumer
         // Assign CUSTOMER role by default to every public registration.
-// STAFF and ADMIN accounts can only be created through authorized processes.
+        // STAFF and ADMIN accounts can only be created through authorized processes.
         user.setRole(Roles.CUSTOMER);
 
         //save in the database
@@ -61,7 +62,7 @@ public class AuthService {
     }
 
 
-    //Login
+    //Login Business Logic
 
     public String signIn(SignInRequest signInRequest) {
 

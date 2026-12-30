@@ -1,6 +1,7 @@
 package com.smartqueue.Smart_Queue.Entity;
 
 import com.smartqueue.Smart_Queue.Enums.AppointmentStatus;
+import com.smartqueue.Smart_Queue.Enums.TokenStatus;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -35,17 +36,29 @@ public class Appointment {
     @Column(nullable = false)
     private AppointmentStatus status;
 
+    //UNIQUE TOKEN GENERATION AND STATUS MANAGEMENT
+    //Unique Token Number
+    @Column(unique = true)
+    private String tokenNumber;
+
+    //Current Token Status
+    @Enumerated(EnumType.STRING)
+    private TokenStatus tokenStatus;
+
+
     public Appointment() {
     }
 
 
-    public Appointment(Long id, User user, Services services, LocalDate appointmentDate, LocalTime appointmentTime, AppointmentStatus status) {
+    public Appointment(Long id, User user, Services services, LocalDate appointmentDate, LocalTime appointmentTime, AppointmentStatus status, String tokenNumber, TokenStatus tokenStatus) {
         this.id = id;
         this.user = user;
         this.services = services;
         this.appointmentDate = appointmentDate;
         this.appointmentTime = appointmentTime;
         this.status = status;
+        this.tokenNumber = tokenNumber;
+        this.tokenStatus = tokenStatus;
     }
 
     public Long getId() {
@@ -94,5 +107,21 @@ public class Appointment {
 
     public void setStatus(AppointmentStatus status) {
         this.status = status;
+    }
+
+    public String getTokenNumber() {
+        return tokenNumber;
+    }
+
+    public void setTokenNumber(String tokenNumber) {
+        this.tokenNumber = tokenNumber;
+    }
+
+    public TokenStatus getTokenStatus() {
+        return tokenStatus;
+    }
+
+    public void setTokenStatus(TokenStatus tokenStatus) {
+        this.tokenStatus = tokenStatus;
     }
 }

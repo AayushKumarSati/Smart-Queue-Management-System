@@ -6,6 +6,7 @@ import com.smartqueue.Smart_Queue.Entity.Appointment;
 import com.smartqueue.Smart_Queue.Entity.Services;
 import com.smartqueue.Smart_Queue.Entity.User;
 import com.smartqueue.Smart_Queue.Enums.AppointmentStatus;
+import com.smartqueue.Smart_Queue.Enums.TokenStatus;
 import com.smartqueue.Smart_Queue.Repository.AppointmentRepo;
 import com.smartqueue.Smart_Queue.Repository.ServicesRepo;
 import com.smartqueue.Smart_Queue.Repository.UserRepo;
@@ -75,9 +76,27 @@ public class AppointmentService {
         appointment.setAppointmentTime(appointmentRequest.getAppointmentTime());
         appointment.setStatus(AppointmentStatus.BOOKED);
 
+        //Add token
+        //starting token status
+        appointment.setTokenStatus(TokenStatus.WAITING);
+
+        //save appointment id
+        Appointment savedAppointment = appointmentRepo.save(appointment);
+
+        //Generate Unique Token using Appointment id
+        String tokenNumber = String.format(
+                "SQMS-%d-%04d", savedAppointment.getAppointmentDate().getYear(),
+                savedAppointment.getId()
+        );
+
+        //set token
+        savedAppointment.setTokenNumber(tokenNumber);
+
+
         System.out.println("The Appointment Booked Successfully!!");
 
-        return appointmentRepo.save(appointment);
+//        return appointmentRepo.save(appointment);
+        return appointmentRepo.save(savedAppointment);
     }
 
 
@@ -107,6 +126,7 @@ public class AppointmentService {
         }
         //otherise
         appointment.setStatus(AppointmentStatus.CANCELED);
+        appointment.setTokenStatus(TokenStatus.CANCELLED);
         System.out.println("Appointment Cancelled Successfully !!");
         return appointmentRepo.save(appointment);
 
@@ -128,9 +148,9 @@ public class AppointmentService {
 
 
         //if already booked new slot
-        if (!slotBooked){
+        if (!slotBooked) {
 
-            throw  new ResponseStatusException(HttpStatus.CONFLICT,"New appointment slot is already booked");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "New appointment slot is already booked");
         }
         appointment.setAppointmentTime(rescheduleRequest.getAppointmentTime());
         appointment.setAppointmentDate(rescheduleRequest.getAppointmentDate());

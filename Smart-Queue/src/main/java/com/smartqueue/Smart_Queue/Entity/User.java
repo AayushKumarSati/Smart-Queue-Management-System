@@ -1,5 +1,6 @@
 package com.smartqueue.Smart_Queue.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.smartqueue.Smart_Queue.Enums.Roles;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -33,6 +34,7 @@ public class User {
 
     @NotBlank(message = "The Password is Required")
     @Size(min = 6)
+    @JsonIgnore //this annotations  used for don't show the password hash from the users
     private String password;
 
 

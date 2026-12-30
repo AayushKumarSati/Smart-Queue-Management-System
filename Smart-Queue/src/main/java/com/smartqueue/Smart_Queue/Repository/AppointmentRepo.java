@@ -1,0 +1,25 @@
+package com.smartqueue.Smart_Queue.Repository;
+
+import com.smartqueue.Smart_Queue.Entity.Appointment;
+import com.smartqueue.Smart_Queue.Enums.AppointmentStatus;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+@Repository
+public interface AppointmentRepo extends JpaRepository<Appointment, Long> {
+
+    boolean existsByServices_IdAndAppointmentDateAndAppointmentTimeAndStatus(Long serviceId, LocalDate appointmentDate, LocalTime appointmentTime, AppointmentStatus status);
+
+//    IdNot=means to avoid current appointment date and check all other dates
+    boolean existsByServices_IdAndAppointmentDateAndAppointmentTimeAndStatusAndIdNot(
+            Long serviceId,
+            LocalDate appointmentDate,
+            LocalTime appointmentTime,
+            AppointmentStatus status,
+            Long appointmentId
+    );
+
+}

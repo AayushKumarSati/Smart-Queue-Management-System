@@ -7,8 +7,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ServicesRepo extends JpaRepository<Services, Long> {
 
-    //exits by service name
-    boolean existsByServiceNameIgnoreCase(String serviceName);
+    //exits by service name and ignore uppercase/lowercase
+        boolean existsByServiceNameIgnoreCase(String serviceName);
 
 
 }

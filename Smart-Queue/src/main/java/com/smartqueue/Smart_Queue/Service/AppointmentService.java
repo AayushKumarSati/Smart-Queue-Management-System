@@ -40,7 +40,7 @@ public class AppointmentService {
 
     public Appointment bookAppointment(AppointmentRequest appointmentRequest, Authentication authentication) {
         //check user exists or not
-//        User user = userRepo.findById(appointmentRequest.getUserId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User Not Found"));
+        //User user = userRepo.findById(appointmentRequest.getUserId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User Not Found"));
         // Get logged-in user from JWT email
 
         User user = userRepo.findByEmail(authentication.getName()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User Not Found"));
@@ -104,7 +104,7 @@ public class AppointmentService {
     }
 
 
-    //Get All The Appointment
+    //Get All The Appointment List of Appointment
 
     public List<Appointment> getAllAppointement() {
         return appointmentRepo.findAll();
@@ -113,10 +113,10 @@ public class AppointmentService {
 
     //Get Appointment by id
 
-    //    public Appointment getAppointmentById(Long id) {
-//        return appointmentRepo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment Not Found"));
-//    }
-//    By Using JWT
+    //public Appointment getAppointmentById(Long id) {
+    //return appointmentRepo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment Not Found"));
+    //    }
+    //    By Using JWT
     public Appointment getAppointmentById(Long id, Authentication authentication) {
         Appointment appointment = appointmentRepo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment Not Found"));
 

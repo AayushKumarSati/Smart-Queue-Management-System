@@ -10,6 +10,7 @@ import java.util.Optional;
 public interface UserRepo extends JpaRepository<User, Long> {
 
     //to search the user by email
+    //also use the mobile number for finding but i use email so i create find by email methods
     Optional<User> findByEmail(String email);
 
     //check email already exits or not

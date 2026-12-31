@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 public class SignInRequest {
+    //this is request file for Login to how many parameters are needed to during the SignIn Process
     @NotBlank
     @Email
     private String email;

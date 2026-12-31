@@ -15,7 +15,7 @@ public class Appointment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    //i use manyToOne relationship for one user can book multiple appointments
+    // use manyToOne relationship for one user can book multiple appointments
     @ManyToOne(fetch = FetchType.LAZY)
     //in appointment table userid and serviceid works as a foreign key
     @JoinColumn(name = "user_id", nullable = false)

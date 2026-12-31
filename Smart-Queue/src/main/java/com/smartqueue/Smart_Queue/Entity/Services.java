@@ -41,6 +41,7 @@ public class Services {
     private BigDecimal servicePrice;
 
     //service status(currently available or not
+    //if db response 0 that means service cannot active else active(1)
     @Column(nullable = false)
     private Boolean active = true;
 

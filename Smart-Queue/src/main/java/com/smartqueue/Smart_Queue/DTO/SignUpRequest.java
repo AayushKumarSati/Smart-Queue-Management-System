@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class SignUpRequest {
+    //this is request file for register to how many parameters are needed to during the registrations
     @NotBlank(message = "Name is required")
     private String name;
     @NotBlank(message = "Mobile Number is required")

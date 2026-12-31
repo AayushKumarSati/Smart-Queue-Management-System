@@ -31,7 +31,7 @@ public interface AppointmentRepo extends JpaRepository<Appointment, Long> {
 
     //get all token with particular status
     //Queue management working like fifo because queue is works on the first in first out  principle
-    //sort by Sc Order
+    //sort by ASc Order
     List<Appointment> findByTokenStatusOrderByAppointmentDateAscAppointmentTimeAsc(TokenStatus tokenStatus);
 
     //currently called and in progress appointment

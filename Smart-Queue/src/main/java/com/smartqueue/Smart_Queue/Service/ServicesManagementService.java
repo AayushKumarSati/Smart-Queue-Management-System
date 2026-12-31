@@ -17,6 +17,7 @@ public class ServicesManagementService {
 
     private final ServicesRepo servicesRepo;
 
+    //Constructor Injections
     @Autowired
     public ServicesManagementService(ServicesRepo servicesRepo) {
         this.servicesRepo = servicesRepo;
@@ -26,7 +27,7 @@ public class ServicesManagementService {
 
     public Services createServices(ServicesRequest servicesRequest) {
 
-        //if any services already exists
+        //if any services already exists or not
         if (servicesRepo.existsByServiceNameIgnoreCase(servicesRequest.getServiceName().trim())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Service name already exists");
         }
@@ -49,12 +50,12 @@ public class ServicesManagementService {
     }
 
 
-    //Get all The Service By A (R=Read)
+    //Get all The Service By A (R=Read) as a list of service
     public List<Services> getAllServices() {
         return servicesRepo.findAll();
     }
 
-    //Get Service By Id
+    //Get Service By Service Id
     public Services getServicesById(Long id) {
         return servicesRepo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Services not Found by id " + id));
     }

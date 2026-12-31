@@ -16,7 +16,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 public class SecurityConfig {
 
+    //inject jwt filter
     private final JWTAuthFilter jwtAuthFilter;
+
+    //constructor injection
 
     @Autowired
 
@@ -24,27 +27,30 @@ public class SecurityConfig {
         this.jwtAuthFilter = jwtAuthFilter;
     }
 
+
+    //use for hashing password
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    //to defins complete security configuration for the spring security
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.
-                //Disable CSRF for Rest Api
+                //Disable CSRF for Rest Api because we use the bearer token if we use cookies based auth then enabled it
                         csrf(csrf -> csrf.disable())
 
-                // Stateless JWT authentication
+                // Stateless JWT authentication means do not maintain session Spring Security server-side HTTP
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
                         )
                 )
-                //API Access Permissions
+                //API Access Permissions public api
                 .authorizeHttpRequests(authorize -> authorize.requestMatchers("/api/auth/**").permitAll()
 
-                        //Permissions for Admin Api
+                        //Permissions for Admin Api only for admin access user
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         // Service Management APIs
 

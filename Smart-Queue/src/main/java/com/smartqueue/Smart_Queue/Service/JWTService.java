@@ -13,10 +13,11 @@ import java.util.Date;
 @Service
 public class JWTService {
 
-    //map JWt
+    //map JWt Secret Key
     @Value("${jwt.secret}")
     private String secret;
 
+    //Map JWT Expirations time
     @Value("${jwt.expiration}")
     private Long expiration;
 

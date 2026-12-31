@@ -22,10 +22,11 @@ public class AuthService {
     private final RoleRepo roleRepo;
     private final JWTService jwtService;
 
+    //in normal way we can store the password in the database in hardcoded but using this store hash value
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
 
-    //constructor of the class
+    //constructor of the class(Constructor Injection)
     @Autowired
     public AuthService(UserRepo userRepo, RoleRepo roleRepo, JWTService jwtService) {
         this.userRepo = userRepo;
@@ -63,10 +64,10 @@ public class AuthService {
         // STAFF and ADMIN accounts can only be created through authorized processes.
 //        user.setRole(Role.CUSTOMER);
 
-        //Assign Customers role from db
+        //Assign Customers role from db this role is default role for all the users
         Role customerRole = roleRepo.findByName("CUSTOMER").orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Customer Role not found."));
         user.setRole(customerRole);
-        //save in the database
+        //signup details save in the database
         userRepo.save(user);
 
         return "Customer Registered Successfully!";
@@ -74,7 +75,7 @@ public class AuthService {
     }
 
 
-    //Login Business Logic
+    //Login Business Logic without jwt
 
 //    public String signIn(SignInRequest signInRequest) {
 //
@@ -94,11 +95,11 @@ public class AuthService {
 
     //Login with Jwt
     public AuthResponse signIn(SignInRequest signInRequest) {
-        // Find user by email
+        // Find user by email for checking
         User user = userRepo.findByEmail(signInRequest.getEmail()).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password.."));
-//        password verifications
+//        password verifications match the password
         boolean isPasswordMatch = passwordEncoder.matches(signInRequest.getPassword(), user.getPassword());
-        // Check password matches or not
+        // Check password matches or not if not match so return password incorrect or invalid
         if (!isPasswordMatch) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
         }
@@ -106,6 +107,7 @@ public class AuthService {
         //generate jwt tokens
         String token = jwtService.generateToken(user.getEmail(), user.getRole().getName());
         System.out.println("Login Successfully");
+        //Bearer===>Token Type
         return new AuthResponse(token, "Bearer", user.getId(), user.getName(), user.getEmail(), user.getRole().getName());
 
     }

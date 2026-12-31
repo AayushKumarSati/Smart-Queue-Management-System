@@ -24,7 +24,7 @@ public class QueueService {
 
     //Get waiting queue
     public List<QueueResponse> getWaitingQueue() {
-        //firstly get all the waiting queue
+        //firstly get all the waiting queue in Ascending orders means fifo
         List<Appointment> appointments = appointmentRepo.findByTokenStatusOrderByAppointmentDateAscAppointmentTimeAsc(TokenStatus.WAITING);
 
         //response

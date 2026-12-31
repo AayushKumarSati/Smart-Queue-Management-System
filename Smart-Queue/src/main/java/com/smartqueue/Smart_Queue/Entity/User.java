@@ -37,14 +37,19 @@ public class User {
     @JsonIgnore //this annotations  used for don't show the password hash from the users
     private String password;
 
+    //replace it into actual role entity
+    //@Enumerated(EnumType.STRING)
+    //@Column(nullable = false)
+    //private Roles role;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Roles role;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "role_id")
+    private Role role;
 
-    public User(){}
+    public User() {
+    }
 
-    public User(Long id, String name, String mobile, String email, String password, Roles role) {
+    public User(Long id, String name, String mobile, String email, String password, Role role) {
         this.id = id;
         this.name = name;
         this.mobile = mobile;
@@ -93,11 +98,11 @@ public class User {
         this.password = password;
     }
 
-    public Roles getRole() {
+    public Role getRole() {
         return role;
     }
 
-    public void setRole(Roles role) {
+    public void setRole(Role role) {
         this.role = role;
     }
 }

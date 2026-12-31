@@ -1,9 +1,12 @@
 package com.smartqueue.Smart_Queue.Service;
 
+import com.smartqueue.Smart_Queue.DTO.AuthResponse;
 import com.smartqueue.Smart_Queue.DTO.SignInRequest;
 import com.smartqueue.Smart_Queue.DTO.SignUpRequest;
+import com.smartqueue.Smart_Queue.Entity.Role;
 import com.smartqueue.Smart_Queue.Entity.User;
 import com.smartqueue.Smart_Queue.Enums.Roles;
+import com.smartqueue.Smart_Queue.Repository.RoleRepo;
 import com.smartqueue.Smart_Queue.Repository.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -16,13 +19,18 @@ public class AuthService {
     //where i write the whole business logic and use Constructor injection
 
     private final UserRepo userRepo;
+    private final RoleRepo roleRepo;
+    private final JWTService jwtService;
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
+
     //constructor of the class
     @Autowired
-    public AuthService(UserRepo userRepo) {
+    public AuthService(UserRepo userRepo, RoleRepo roleRepo, JWTService jwtService) {
         this.userRepo = userRepo;
+        this.roleRepo = roleRepo;
+        this.jwtService = jwtService;
     }
 
     //main logic of the user registration function
@@ -40,6 +48,7 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Mobile number is already exits..");
         }
 
+
         //otherwise register it
         User user = new User();
         user.setName(signUpRequest.getName());
@@ -52,8 +61,11 @@ public class AuthService {
         //set default rele with costumer
         // Assign CUSTOMER role by default to every public registration.
         // STAFF and ADMIN accounts can only be created through authorized processes.
-        user.setRole(Roles.CUSTOMER);
+//        user.setRole(Role.CUSTOMER);
 
+        //Assign Customers role from db
+        Role customerRole = roleRepo.findByName("CUSTOMER").orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Customer Role not found."));
+        user.setRole(customerRole);
         //save in the database
         userRepo.save(user);
 
@@ -64,20 +76,38 @@ public class AuthService {
 
     //Login Business Logic
 
-    public String signIn(SignInRequest signInRequest) {
+//    public String signIn(SignInRequest signInRequest) {
+//
+//        // Find user by email
+//        User user = userRepo.findByEmail(signInRequest.getEmail()).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password."));
+//
+//        // Password verification
+//        boolean isPasswordMatch = passwordEncoder.matches(signInRequest.getPassword(), user.getPassword());
+//
+//        // Check password matches or not
+//        if (!isPasswordMatch) {
+//            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
+//        }
+//
+//        return "Login successful. Welcome " + user.getName();
+//    }
 
+    //Login with Jwt
+    public AuthResponse signIn(SignInRequest signInRequest) {
         // Find user by email
-        User user = userRepo.findByEmail(signInRequest.getEmail()).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password."));
-
-        // Password verification
+        User user = userRepo.findByEmail(signInRequest.getEmail()).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password.."));
+//        password verifications
         boolean isPasswordMatch = passwordEncoder.matches(signInRequest.getPassword(), user.getPassword());
-
         // Check password matches or not
         if (!isPasswordMatch) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
         }
 
-        return "Login successful. Welcome " + user.getName();
+        //generate jwt tokens
+        String token = jwtService.generateToken(user.getEmail(), user.getRole().getName());
+        System.out.println("Login Successfully");
+        return new AuthResponse(token, "Bearer", user.getId(), user.getName(), user.getEmail(), user.getRole().getName());
+
     }
 
 

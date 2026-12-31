@@ -1,5 +1,6 @@
 package com.smartqueue.Smart_Queue.Controller;
 
+import com.smartqueue.Smart_Queue.DTO.AuthResponse;
 import com.smartqueue.Smart_Queue.DTO.SignInRequest;
 import com.smartqueue.Smart_Queue.DTO.SignUpRequest;
 import com.smartqueue.Smart_Queue.Service.AuthService;
@@ -35,7 +36,7 @@ public class AuthController {
 
     //SignIn(Login) API EndPoints
     @PostMapping("/signin")
-    public String signIn(@Valid @RequestBody SignInRequest signInRequest) {
+    public AuthResponse signIn(@Valid @RequestBody SignInRequest signInRequest) {
         return authService.signIn(signInRequest);
 
     }

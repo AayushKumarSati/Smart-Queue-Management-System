@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.core.Authentication;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -37,9 +38,12 @@ public class AppointmentService {
 
     //1:Book Appointment
 
-    public Appointment bookAppointment(AppointmentRequest appointmentRequest) {
+    public Appointment bookAppointment(AppointmentRequest appointmentRequest, Authentication authentication) {
         //check user exists or not
-        User user = userRepo.findById(appointmentRequest.getUserId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User Not Found"));
+//        User user = userRepo.findById(appointmentRequest.getUserId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User Not Found"));
+        // Get logged-in user from JWT email
+
+        User user = userRepo.findByEmail(authentication.getName()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User Not Found"));
 
         //check services exists or not
 
@@ -109,16 +113,35 @@ public class AppointmentService {
 
     //Get Appointment by id
 
-    public Appointment getAppointmentById(Long id) {
-        return appointmentRepo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment Not Found"));
+    //    public Appointment getAppointmentById(Long id) {
+//        return appointmentRepo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment Not Found"));
+//    }
+//    By Using JWT
+    public Appointment getAppointmentById(Long id, Authentication authentication) {
+        Appointment appointment = appointmentRepo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment Not Found"));
+
+        // ADMIN and STAFF can view any appointment
+        if (hasRole(authentication, "ADMIN") ||
+                hasRole(authentication, "STAFF")) {
+
+            return appointment;
+
+
+        }
+        //or customer can view only their own appoinment
+        checkAppointmentOwnership(appointment, authentication);
+        return appointment;
     }
 
     //cancel Appointment
 
-    public Appointment cacelAppointment(Long id) {
+    public Appointment cacelAppointment(Long id, Authentication authentication) {
 
 
-        Appointment appointment = getAppointmentById(id);
+        Appointment appointment = appointmentRepo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment Not Found "));
+
+        //check appointment ownership
+        checkAppointmentOwnership(appointment, authentication);
 
         //only booked apointment cancel
         if (appointment.getStatus() != AppointmentStatus.BOOKED) {
@@ -135,9 +158,13 @@ public class AppointmentService {
 
 
     //Reschedule Appointment
+    public Appointment returnAppointment(Long id, RescheduleRequest rescheduleRequest, Authentication authentication) {
+        Appointment appointment = appointmentRepo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Appointment Not Found"));
 
-    public Appointment returnAppointment(Long id, RescheduleRequest rescheduleRequest) {
-        Appointment appointment = getAppointmentById(id);
+        //check ownership
+        checkAppointmentOwnership(appointment, authentication);
         if (appointment.getStatus() != AppointmentStatus.BOOKED) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only booked appointments can be cancelled");
         }
@@ -175,6 +202,33 @@ public class AppointmentService {
         if (localDate.isEqual(LocalDate.now()) && !localTime.isAfter(localTime.now())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Appointment time must be in the future ");
 
+        }
+    }
+
+
+    // Check user role
+    private boolean hasRole(Authentication authentication, String role) {
+
+        return authentication.getAuthorities().stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ROLE_" + role));
+    }
+
+
+    // Check appointment ownership
+    private void checkAppointmentOwnership(
+            Appointment appointment, Authentication authentication) {
+
+        if (hasRole(authentication, "ADMIN")) {
+            return;
+        }
+
+        if (!appointment.getUser().getEmail()
+                .equalsIgnoreCase(authentication.getName())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You are not allowed to access this appointment");
         }
     }
 
